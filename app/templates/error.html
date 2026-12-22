@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка — EduStats</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f9; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        .box { background: #fbe9e8; border: 1px solid #f2c6c4; color: #8c2321;
+               padding: 14px; border-radius: 8px; margin: 16px 0; }
+        .muted { color: #777; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Не получилось проверить</h1>
+    <div class="box">{{ message }}</div>
+    <p class="muted">Код ошибки: {{ status_code }}</p>
+    <p><a href="/ui">← Вернуться к загрузке</a></p>
+</div>
+</body>
+</html>

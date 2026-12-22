@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Проверка работы — EduStats</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; display: flex;
+               justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 10px;
+                     box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 440px; }
+        h1 { color: #333; text-align: center; margin-top: 0; }
+        .steps { display: flex; gap: 6px; margin-bottom: 18px; }
+        .steps div { flex: 1; text-align: center; padding: 6px 4px; border-radius: 5px;
+                     font-size: 13px; background: #eef0f5; color: #777; }
+        .steps div.on { background: #007bff; color: white; font-weight: bold; }
+        .steps div.done { background: #d7ecd9; color: #2e7d32; }
+        label { font-weight: bold; margin-top: 15px; display: block; color: #555; }
+        input[type="file"], select { width: 100%; padding: 10px; margin-top: 5px;
+            box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
+        button { width: 100%; padding: 12px; background: #007bff; color: white; border: none;
+                 border-radius: 5px; cursor: pointer; margin-top: 22px;
+                 font-size: 16px; font-weight: bold; }
+        button:hover { background: #0056b3; }
+        .muted { color: #777; text-align: center; font-size: 14px; }
+        .summary { background: #f7f8fc; border: 1px solid #e3e6ef; border-radius: 6px;
+                   padding: 10px 12px; font-size: 14px; color: #444; }
+        .summary div { margin: 3px 0; }
+        .links { text-align: center; margin-top: 18px; font-size: 14px; }
+        .back { display: block; text-align: center; margin-top: 12px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Проверка работы</h1>
+        <p class="muted">{{ user.username }} · <a href="/logout">Выйти</a></p>
+
+        <div class="steps">
+            <div class="{% if step == 1 %}on{% elif step > 1 %}done{% endif %}">1. Группа и предмет</div>
+            <div class="{% if step == 2 %}on{% elif step > 2 %}done{% endif %}">2. Люди</div>
+            <div class="{% if step == 3 %}on{% endif %}">3. Файл</div>
+        </div>
+
+        {% if step == 1 %}
+        <form method="get" action="/ui">
+            <input type="hidden" name="step" value="2">
+            <label>Группа:</label>
+            <select name="group_id" required>
+                <option value="" disabled selected>— выберите группу —</option>
+                {% for g in groups %}
+                <option value="{{ g[0] }}">{{ g[1] }}</option>
+                {% endfor %}
+            </select>
+            <label>Предмет:</label>
+            <select name="subject_id" required>
+                <option value="" disabled selected>— выберите предмет —</option>
+                {% for s in subjects %}
+                <option value="{{ s[0] }}">{{ s[1] }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Далее →</button>
+        </form>
+
+        {% elif step == 2 %}
+        <form method="get" action="/ui">
+            <input type="hidden" name="step" value="3">
+            <input type="hidden" name="group_id" value="{{ group_id }}">
+            <input type="hidden" name="subject_id" value="{{ subject_id }}">
+            <label>Студент:</label>
+            <select name="student_id" required>
+                <option value="" disabled selected>— выберите студента —</option>
+                {% for s in students %}
+                <option value="{{ s[0] }}">{{ s[1] }} {{ s[2] }}</option>
+                {% endfor %}
+            </select>
+            {% if not students %}<p class="muted">В этой группе нет студентов.</p>{% endif %}
+            <label>Преподаватель (ведёт предмет):</label>
+            <select name="teacher_id" required>
+                <option value="" disabled selected>— выберите преподавателя —</option>
+                {% for t in teachers %}
+                <option value="{{ t[0] }}">{{ t[1] }} {{ t[2] }}</option>
+                {% endfor %}
+            </select>
+            {% if not teachers %}<p class="muted">По этому предмету нет преподавателей.</p>{% endif %}
+            <button type="submit">Далее →</button>
+        </form>
+        <a class="back" href="/ui?step=1">← Назад</a>
+
+        {% else %}
+        <div class="summary">
+            <div><b>Группа:</b> {{ chosen.group }}</div>
+            <div><b>Предмет:</b> {{ chosen.subject }}</div>
+            <div><b>Студент:</b> {{ chosen.student }}</div>
+            <div><b>Преподаватель:</b> {{ chosen.teacher }}</div>
+        </div>
+        <form action="/analyze-ui" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="student_id" value="{{ student_id }}">
+            <input type="hidden" name="teacher_id" value="{{ teacher_id }}">
+            <input type="hidden" name="subject_id" value="{{ subject_id }}">
+            <label>Файл работы (.txt):</label>
+            <input type="file" name="file" accept=".txt" required>
+            <button type="submit">Анализировать</button>
+        </form>
+        <a class="back" href="/ui?step=2&group_id={{ group_id }}&subject_id={{ subject_id }}">← Назад</a>
+        {% endif %}
+
+        <p class="links"><a href="/history-ui">История</a> · <a href="/rating-ui">Рейтинг</a> · <a href="/groups-ui">Группы</a></p>
+    </div>
+</body>
+</html>

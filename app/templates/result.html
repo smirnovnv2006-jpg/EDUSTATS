@@ -1,0 +1,74 @@
+{% from "_bar.html" import ai_bar, bar_css %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Результат — EduStats</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f9; margin: 0; padding: 30px; }
+  .container { max-width: 640px; margin: 0 auto; background: #fff; padding: 30px;
+               border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+  h1 { margin-top: 0; color: #333; }
+  .muted { color: #777; }
+  .status { font-size: 20px; font-weight: bold; margin: 14px 0 4px; }
+  .barblock { margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+  td:last-child { text-align: right; font-weight: bold; }
+  .box { padding: 12px; border-radius: 6px; margin: 12px 0; }
+  .warn { background: #FFF3CD; color: #7a5c00; }
+  .ok { background: #E8F5E9; color: #2e7d32; }
+  .disclaimer { font-size: 12px; color: #999; margin-top: 20px; }
+  a { color: #007bff; text-decoration: none; }
+</style>
+{{ bar_css() }}
+</head>
+<body>
+<div class="container">
+  <h1>Результат проверки</h1>
+  <p class="muted">Файл: <b>{{ filename }}</b> · студент ID {{ student_id }} · {{ text_length }} символов</p>
+
+  <div class="status">{{ prediction.status }} — {{ prediction.score }}%</div>
+  <p class="muted">Метод: {{ prediction.model_used }}</p>
+
+  <div class="barblock">{{ ai_bar(prediction.score, 'lg') }}</div>
+
+  {% if prediction.warning %}<div class="box warn">⚠️ {{ prediction.warning }}</div>{% endif %}
+
+  <h3>Почему такой результат?</h3>
+  <p>{{ prediction.explanation }}</p>
+
+  <h3>Метрики текста</h3>
+  {% set names = {
+      'avg_sentence_length': 'Средняя длина предложения, слов',
+      'msttr': 'Лексическое разнообразие (MSTTR)',
+      'burstiness': '«Рваность» текста (burstiness)',
+      'avg_word_length': 'Средняя длина слова, символов',
+      'punctuation_density': 'Плотность пунктуации'
+  } %}
+  <table>
+    {% for key, label in names.items() %}
+    <tr><td>{{ label }}</td><td>{{ metrics[key] }}</td></tr>
+    {% endfor %}
+  </table>
+
+  {% if saved %}
+    <div class="box ok">✅ Сохранено в БД: проверка №{{ submission_id }}</div>
+  {% else %}
+    <div class="box warn">⚠️ {{ db_warning }}</div>
+  {% endif %}
+
+  {% if duplicate_of %}
+    <div class="box warn">
+      ⚠️ Такой текст уже проверяли: проверка №{{ duplicate_of.id }}
+      ({{ duplicate_of.file_name }}).
+      <a href="/history-ui">Открыть историю</a>
+    </div>
+  {% endif %}
+
+  <p class="disclaimer">Результат носит рекомендательный характер и не является доказательством плагиата. Окончательное решение принимает преподаватель.</p>
+  <p><a href="/ui">← Новая проверка</a></p>
+  <p><a href="/history-ui">История проверок →</a></p>
+</div>
+</body>
+</html>

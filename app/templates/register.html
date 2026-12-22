@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация студента — EduStats</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; display: flex;
+               justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 10px;
+                     box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 360px; }
+        h1 { color: #333; text-align: center; margin-top: 0; }
+        label { font-weight: bold; margin-top: 15px; display: block; color: #555; }
+        input { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box;
+                border: 1px solid #ccc; border-radius: 5px; }
+        button { width: 100%; padding: 12px; background: #007bff; color: white;
+                 border: none; border-radius: 5px; cursor: pointer; margin-top: 20px;
+                 font-size: 16px; font-weight: bold; }
+        .error { background: #fbe9e8; border: 1px solid #f2c6c4; color: #8c2321;
+                 padding: 10px; border-radius: 6px; margin-top: 14px; }
+        .consent { font-weight: normal; font-size: 13px; color: #555; margin-top: 14px; }
+        .muted { color: #777; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Регистрация студента</h1>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="post" action="/register">
+            <label>Логин:</label>
+            <input type="text" name="username" required>
+            <label>Пароль:</label>
+            <input type="password" name="password" required>
+            <label>Ваш ID студента (спросите у преподавателя):</label>
+            <input type="number" name="student_id" min="1" required>
+            <label>Код приглашения (сообщит преподаватель):</label>
+            <input type="text" name="invite_code" required>
+            <label class="consent">
+                <input type="checkbox" name="consent" required>
+                Я даю согласие на обработку персональных данных
+            </label>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <p class="muted"><a href="/login">Уже есть аккаунт? Войти</a></p>
+    </div>
+</body>
+</html>

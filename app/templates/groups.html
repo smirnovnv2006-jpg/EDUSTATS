@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Группы — EduStats</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f9; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #f9f9f9; }
+        .muted { color: #777; }
+        .groups a { margin-right: 12px; }
+        code { background: #f0f0f5; padding: 2px 6px; border-radius: 4px; }
+        .actions { margin-top: 15px; }
+        button.small { padding: 4px 10px; font-size: 13px; background: #c62828; color: white;
+                       border: none; border-radius: 4px; cursor: pointer; }
+        button.small:hover { background: #8c2321; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Группы и студенты</h1>
+    <p class="muted">Пользователь: {{ user.username }} · <a href="/logout">Выйти</a></p>
+
+    <p class="groups">
+        {% for g in groups %}
+        <a href="/groups-ui?group_id={{ g[0] }}" {% if group_id == g[0] %}style="font-weight:bold"{% endif %}>{{ g[1] }} (курс {{ g[2] }})</a>
+        {% endfor %}
+    </p>
+
+    <p class="actions">
+        <a href="/groups-new">+ Добавить группу</a>
+        {% if group_id %} · <a href="/students-new?group_id={{ group_id }}">+ Добавить студента</a>{% endif %}
+    </p>
+
+    {% if group_id %}
+        {% if students %}
+        <p class="muted">Сообщите студенту его ID и код приглашения — они нужны для регистрации.</p>
+        <table>
+            <tr><th>ID</th><th>Студент</th><th>Код приглашения</th><th>Действие</th></tr>
+            {% for s in students %}
+            <tr>
+                <td>{{ s[0] }}</td><td>{{ s[1] }} {{ s[2] }}</td><td><code>{{ s[3] }}</code></td>
+                <td>
+                    <form method="post" action="/students-archive" style="display:inline"
+                          onsubmit="return confirm('Убрать студента из группы? История проверок сохранится.');">
+                        <input type="hidden" name="student_id" value="{{ s[0] }}">
+                        <input type="hidden" name="group_id" value="{{ group_id }}">
+                        <button type="submit" class="small">Убрать</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted">В этой группе пока нет студентов.</p>
+        {% endif %}
+    {% else %}
+    <p class="muted">Выберите группу выше.</p>
+    {% endif %}
+
+    {% if group_id %}
+    <form method="post" action="/groups-archive"
+          onsubmit="return confirm('Убрать группу? Все её студенты уйдут в архив, история проверок сохранится.');">
+        <input type="hidden" name="group_id" value="{{ group_id }}">
+        <button type="submit" class="small">Убрать группу</button>
+    </form>
+    {% endif %}
+
+    <p><a href="/ui">← К проверке</a> · <a href="/history-ui">История</a></p>
+</div>
+</body>
+</html>

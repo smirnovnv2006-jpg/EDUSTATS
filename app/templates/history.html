@@ -1,0 +1,73 @@
+{% from "_bar.html" import ai_bar, bar_css %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>История проверок — EduStats</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f9; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid #eee; text-align: left; vertical-align: top; }
+        th { background: #f9f9f9; }
+        .green { color: #2e7d32; } .yellow { color: #b26a00; } .red { color: #c62828; }
+        input[type="number"] { padding: 6px; width: 120px; }
+        button { padding: 6px 12px; }
+        .muted { color: #777; }
+    </style>
+    {{ bar_css() }}
+</head>
+<body>
+<div class="container">
+    <h1>История проверок</h1>
+
+    <p class="muted">Пользователь: {{ user.username }}. Роль: {{ user.role }} · <a href="/logout">Выйти</a></p>
+
+    {% if user.role == 'teacher' %}
+    <form method="get" action="/history-ui">
+        <label>Студент:</label>
+        <select name="student_id">
+            <option value="">— все студенты —</option>
+            {% for s in students %}
+            <option value="{{ s[0] }}" {% if student_id == s[0] %}selected{% endif %}>{{ s[1] }} {{ s[2] }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Показать</button>
+        <a href="/history-ui">Сбросить</a>
+    </form>
+    {% else %}
+    <p class="muted">Показаны только ваши проверки.</p>
+    {% endif %}
+
+    {% if checks %}
+    <table>
+        <tr>
+            <th>Дата</th><th>Студент</th><th>Группа</th>
+            <th>Файл</th><th>% ИИ</th><th>Статус</th>
+        </tr>
+        {% for row in checks %}
+        <tr>
+            <td>{{ row.analysis_date.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{{ row.last_name }} {{ row.first_name }}</td>
+            <td>{{ row.group_name }}</td>
+            <td>{{ row.file_name }}</td>
+            <td>
+                {{ row.ai_percentage }}
+                <div class="aibar-cell">{{ ai_bar(row.ai_percentage, 'sm') }}</div>
+            </td>
+            <td class="{% if row.ai_percentage < 30 %}green{% elif row.ai_percentage <= 70 %}yellow{% else %}red{% endif %}">
+                {{ row.status }}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted">Пока нет ни одной проверки.</p>
+    {% endif %}
+
+    {% if user.role == 'teacher' %}
+    <p><a href="/ui">← Новая проверка</a></p>
+    {% endif %}
+</div>
+</body>
+</html>

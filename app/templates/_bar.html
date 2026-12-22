@@ -1,0 +1,48 @@
+{% macro bar_css() %}
+<style>
+.aibar { position: relative; width: 100%; border-radius: 999px; overflow: hidden; background: #2e7d32; }
+.aibar-lg { height: 28px; box-shadow: inset 0 1px 4px rgba(0,0,0,.28); }
+.aibar-sm { height: 8px; width: 92px; }
+.aibar-human { position: absolute; inset: 0; background: linear-gradient(90deg, #4caf50, #2e7d32); }
+.aibar-ai { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w);
+            background: linear-gradient(90deg, #ef5350, #c62828); border-radius: 999px;
+            box-shadow: 2px 0 8px rgba(198,40,40,.45);
+            display: flex; align-items: center; justify-content: flex-end;
+            animation: aibar-grow .7s cubic-bezier(.22,.61,.36,1); }
+.aibar-sm .aibar-ai { box-shadow: none; animation-duration: .5s; }
+@keyframes aibar-grow { from { width: 0; } }
+.aibar-num { color: #fff; font-size: 13px; font-weight: bold; padding-right: 10px;
+             text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.aibar-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.6); }
+.aibar-scale { position: relative; height: 15px; margin-top: 6px; font-size: 12px; color: #777; }
+.aibar-scale span { position: absolute; transform: translateX(-50%); }
+.aibar-scale span:first-child { transform: none; }
+.aibar-scale span:last-child { transform: translateX(-100%); }
+.aibar-legend { font-size: 13px; color: #777; margin: 4px 0 0; }
+.aibar-cell { margin-top: 5px; }
+@media (prefers-reduced-motion: reduce) { .aibar-ai { animation: none; } }
+</style>
+{% endmacro %}
+
+{% macro ai_bar(pct, size='lg') %}
+{% set p = [[0, pct|float]|max, 100]|min %}
+<div class="aibar aibar-{{ size }}" role="img"
+     title="ИИ {{ p|round(1) }}% · человек {{ (100 - p)|round(1) }}%"
+     aria-label="Вероятность ИИ {{ p|round(1) }} процентов">
+  <div class="aibar-human"></div>
+  <div class="aibar-ai" style="--w: {{ p }}%">
+    {%- if size == 'lg' and p >= 18 %}<span class="aibar-num">{{ p|round(1) }}%</span>{% endif -%}
+  </div>
+  {%- if size == 'lg' %}
+  <div class="aibar-tick" style="left: 30%"></div>
+  <div class="aibar-tick" style="left: 70%"></div>
+  {%- endif %}
+</div>
+{%- if size == 'lg' %}
+<div class="aibar-scale">
+  <span style="left:0">0%</span><span style="left:30%">30</span>
+  <span style="left:70%">70</span><span style="left:100%">100%</span>
+</div>
+<p class="aibar-legend">красный — доля ИИ, зелёный — доля человека; риски — границы зон 30 / 70</p>
+{%- endif %}
+{% endmacro %}

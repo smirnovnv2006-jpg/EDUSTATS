@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Новый студент — EduStats</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f9; display: flex; justify-content: center;
+               align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 10px; width: 380px;
+                     box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; color: #333; }
+        label { font-weight: bold; margin-top: 15px; display: block; color: #555; }
+        input { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box;
+                border: 1px solid #ccc; border-radius: 5px; }
+        button { width: 100%; padding: 12px; background: #007bff; color: white; border: none;
+                 border-radius: 5px; cursor: pointer; margin-top: 20px; font-size: 16px; font-weight: bold; }
+        .error { background: #fbe9e8; border: 1px solid #f2c6c4; color: #8c2321;
+                 padding: 10px; border-radius: 6px; margin-top: 14px; }
+        .muted { color: #777; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Новый студент</h1>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="post" action="/students-new">
+            <input type="hidden" name="group_id" value="{{ group_id }}">
+            <label>Фамилия:</label>
+            <input type="text" name="last_name" required>
+            <label>Имя:</label>
+            <input type="text" name="first_name" required>
+            <button type="submit">Добавить</button>
+        </form>
+        <p class="muted"><a href="/groups-ui?group_id={{ group_id }}">← Назад к группе</a></p>
+    </div>
+</body>
+</html>
